@@ -1,0 +1,14 @@
+<svg width="1040" height="256" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sawala-title">
+  <title id="sawala-title">sawala aya</title>
+  <defs>
+    <linearGradient id="brandGradient" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B5A55" />
+      <stop offset="0.55" stop-color="#043D3A" />
+      <stop offset="1" stop-color="#00130F" />
+    </linearGradient>
+  </defs>
+    <g transform="translate(4 6)">
+      <path d="M45.5 17.4C41.2 12.3 31.6 11.9 27.6 18.8c-3.8 6.5 2.7 9.9 9.7 11.7 7.5 2 12.4 7 9.3 13.5-3.1 6.6-13.2 6.4-18.1 1.2" fill="none" stroke="url(#brandGradient)" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  <text x="66" y="40" font-family="Agrandir, Segoe UI, Arial, sans-serif" font-size="25" font-weight="500" letter-spacing="4.8" fill="#00130F">sawala aya</text>
+</svg>

@@ -1,13 +1,15 @@
 import type { MetadataRoute } from "next";
 
-import { site } from "@/content/site";
+import { getSite } from "@/content/site";
 
 export default function manifest(): MetadataRoute.Manifest {
+  const content = getSite("en");
+
   return {
-    name: site.seo.title,
-    short_name: site.name,
-    description: site.seo.description,
-    start_url: "/",
+    name: content.seo.title,
+    short_name: content.name,
+    description: content.seo.description,
+    start_url: "/en",
     display: "standalone",
     background_color: "#F4F7F6",
     theme_color: "#00130F",

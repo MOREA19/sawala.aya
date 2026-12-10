@@ -1,7 +1,7 @@
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
 function PhilosophyMark() {
   return (
@@ -55,7 +55,7 @@ function PhilosophyMark() {
   );
 }
 
-export function About() {
+export function About({ content }: { content: SiteContent }) {
   return (
     <section
       id="about"
@@ -66,8 +66,8 @@ export function About() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow={site.about.eyebrow}
-              title={site.about.heading}
+              eyebrow={content.about.eyebrow}
+              title={content.about.heading}
               titleId="about-title"
               titleClassName="max-w-[12ch]"
             />
@@ -87,17 +87,17 @@ export function About() {
 
                 <div className="relative">
                   <p className="text-[10px] font-semibold tracking-[0.22em] text-mist/65 uppercase">
-                    {site.about.philosophyLabel}
+                    {content.about.philosophyLabel}
                   </p>
                   <blockquote className="mt-6 font-heading text-[clamp(1.4rem,2.1vw,1.8rem)] leading-[1.28] tracking-[-0.02em] text-balance text-mist">
-                    {site.about.philosophy}
+                    {content.about.philosophy}
                   </blockquote>
                   <figcaption className="mt-8 flex items-center gap-3 border-t border-mist/15 pt-5 text-[11px] tracking-[0.18em] text-mist/65 uppercase">
                     <span
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full bg-[#7FE7DB]"
                     />
-                    {site.name}
+                    {content.name}
                   </figcaption>
                 </div>
               </figure>
@@ -106,7 +106,7 @@ export function About() {
 
           <div className="lg:col-span-7 lg:pt-3">
             <div className="max-w-2xl">
-              {site.about.paragraphs.map((paragraph, index) => (
+              {content.about.paragraphs.map((paragraph, index) => (
                 <Reveal
                   key={paragraph}
                   delay={0.06 * index}
@@ -129,7 +129,7 @@ export function About() {
             <Reveal delay={0.18} y={18}>
               <div className="mt-12 border-t border-line pt-6">
                 <dl className="grid gap-6 sm:grid-cols-3">
-                  {site.about.meta.map((item) => (
+                  {content.about.meta.map((item) => (
                     <div key={item.label}>
                       <dt className="text-[10px] font-semibold tracking-[0.2em] text-ink/60 uppercase">
                         {item.label}

@@ -2,9 +2,9 @@ import { iconRegistry } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
-export function Services() {
+export function Services({ content }: { content: SiteContent }) {
   return (
     <section
       id="services"
@@ -14,19 +14,19 @@ export function Services() {
       <Container>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow={site.services.eyebrow}
-            title={site.services.heading}
+            eyebrow={content.services.eyebrow}
+            title={content.services.heading}
             titleId="services-title"
           />
           <Reveal delay={0.1} y={14}>
             <p className="max-w-xs text-sm leading-relaxed text-ink/65 lg:text-right">
-              {site.services.intro}
+              {content.services.intro}
             </p>
           </Reveal>
         </div>
 
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 xl:grid-cols-4">
-          {site.services.items.map((service, index) => {
+          {content.services.items.map((service, index) => {
             const Icon = iconRegistry[service.icon];
 
             return (
@@ -56,7 +56,7 @@ export function Services() {
 
                     <div className="relative mt-8 flex items-center justify-between border-t border-line/80 pt-4">
                       <span className="text-[10px] font-semibold tracking-[0.18em] text-ink/60 uppercase">
-                        {site.services.cardLabel}
+                        {content.services.cardLabel}
                       </span>
                       <span
                         aria-hidden="true"

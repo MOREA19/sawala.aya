@@ -2,9 +2,9 @@ import { iconRegistry } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
-export function Process() {
+export function Process({ content }: { content: SiteContent }) {
   return (
     <section
       aria-labelledby="process-title"
@@ -18,21 +18,21 @@ export function Process() {
       <Container className="relative">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow={site.process.eyebrow}
-            title={site.process.heading}
+            eyebrow={content.process.eyebrow}
+            title={content.process.heading}
             titleId="process-title"
             titleClassName="max-w-[14ch]"
           />
           <Reveal delay={0.1} y={14}>
             <span className="inline-flex items-center gap-3 text-[11px] tracking-[0.2em] text-ink/60 uppercase">
               <span aria-hidden="true" className="h-px w-10 bg-line" />
-              {site.process.note}
+              {content.process.note}
             </span>
           </Reveal>
         </div>
 
         <ol className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
-          {site.process.steps.map((step, index) => {
+          {content.process.steps.map((step, index) => {
             const Icon = iconRegistry[step.icon];
 
             return (

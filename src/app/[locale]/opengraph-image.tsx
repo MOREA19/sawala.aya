@@ -1,12 +1,20 @@
 import { ImageResponse } from "next/og";
 
-import { site } from "@/content/site";
+import { defaultLocale, getSite, isLocale } from "@/content/site";
 
 export const alt = "SAWALA.AYA — Product Design & Creative Studio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+type OpenGraphImageProps = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function OpenGraphImage({ params }: OpenGraphImageProps) {
+  const { locale } = await params;
+  const content = getSite(isLocale(locale) ? locale : defaultLocale);
+  const host = new URL(content.url).host;
+
   return new ImageResponse(
     <div
       style={{
@@ -78,9 +86,9 @@ export default function OpenGraphImage() {
               background: "#7FE7DB",
             }}
           />
-          Product Design & Creative Studio
+          {content.role}
         </div>
-        <div>sawalaaya.com</div>
+        <div>{host}</div>
       </div>
 
       <div
@@ -112,7 +120,7 @@ export default function OpenGraphImage() {
             color: "rgba(244,247,246,0.78)",
           }}
         >
-          {site.tagline}
+          {content.tagline}
         </div>
       </div>
 
@@ -129,8 +137,8 @@ export default function OpenGraphImage() {
           color: "rgba(244,247,246,0.48)",
         }}
       >
-        <div>Ideas into form</div>
-        <div>Creative exploration · Collaboration</div>
+        <div>{content.seo.ogKicker}</div>
+        <div>{content.seo.ogNote}</div>
       </div>
     </div>,
     size,

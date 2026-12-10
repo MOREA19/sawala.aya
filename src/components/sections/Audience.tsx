@@ -2,9 +2,9 @@ import { iconRegistry } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
-export function Audience() {
+export function Audience({ content }: { content: SiteContent }) {
   return (
     <section
       aria-labelledby="audience-title"
@@ -22,23 +22,23 @@ export function Audience() {
       <Container className="relative">
         <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow={site.audience.eyebrow}
-            title={site.audience.heading}
+            eyebrow={content.audience.eyebrow}
+            title={content.audience.heading}
             titleId="audience-title"
-            intro={site.audience.intro}
+            intro={content.audience.intro}
             tone="dark"
             titleClassName="max-w-[16ch]"
           />
           <Reveal delay={0.1} y={14}>
             <span className="inline-flex items-center gap-3 text-[11px] tracking-[0.2em] text-paper/60 uppercase">
               <span aria-hidden="true" className="h-px w-10 bg-paper/20" />
-              {site.audience.note}
+              {content.audience.note}
             </span>
           </Reveal>
         </div>
 
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 xl:grid-cols-4">
-          {site.audience.items.map((item, index) => {
+          {content.audience.items.map((item, index) => {
             const Icon = iconRegistry[item.icon];
 
             return (

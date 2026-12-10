@@ -2,9 +2,9 @@ import { iconRegistry } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
-export function WhyUs() {
+export function WhyUs({ content }: { content: SiteContent }) {
   return (
     <section
       aria-labelledby="why-title"
@@ -14,8 +14,8 @@ export function WhyUs() {
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow={site.whyUs.eyebrow}
-              title={site.whyUs.heading}
+              eyebrow={content.whyUs.eyebrow}
+              title={content.whyUs.heading}
               titleId="why-title"
               titleClassName="max-w-[15ch]"
             />
@@ -28,14 +28,14 @@ export function WhyUs() {
                 >
                   <iconRegistry.exploration size={20} />
                 </span>
-                <p className="text-sm leading-snug text-ink/60">{site.whyUs.note}</p>
+                <p className="text-sm leading-snug text-ink/60">{content.whyUs.note}</p>
               </div>
             </Reveal>
           </div>
 
           <div className="lg:col-span-7">
             <ul className="border-y border-line">
-              {site.whyUs.items.map((item, index) => {
+              {content.whyUs.items.map((item, index) => {
                 const Icon = iconRegistry[item.icon];
 
                 return (

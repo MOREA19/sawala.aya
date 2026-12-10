@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 import { copyToClipboard } from "@/lib/clipboard";
 
 const ArrowUpRight = iconRegistry.arrowUpRight;
@@ -16,7 +16,7 @@ const CheckIcon = iconRegistry.check;
 
 type CopyStatus = "idle" | "copied" | "error";
 
-export function Contact() {
+export function Contact({ content }: { content: SiteContent }) {
   const [status, setStatus] = useState<CopyStatus>("idle");
   const resetTimer = useRef<number | null>(null);
 
@@ -29,7 +29,7 @@ export function Contact() {
   }, []);
 
   const handleCopy = async () => {
-    const copied = await copyToClipboard(site.contact.messageTemplate);
+    const copied = await copyToClipboard(content.contact.messageTemplate);
     setStatus(copied ? "copied" : "error");
 
     if (resetTimer.current !== null) {
@@ -64,10 +64,10 @@ export function Contact() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-6">
             <SectionHeading
-              eyebrow={site.contact.eyebrow}
-              title={site.contact.heading}
+              eyebrow={content.contact.eyebrow}
+              title={content.contact.heading}
               titleId="contact-title"
-              intro={site.contact.body}
+              intro={content.contact.body}
               tone="dark"
               titleClassName="max-w-[15ch]"
             />
@@ -75,14 +75,14 @@ export function Contact() {
             <Reveal delay={0.12} y={18}>
               <div className="mt-10">
                 <p className="text-[10px] font-semibold tracking-[0.22em] text-paper/60 uppercase">
-                  {site.contact.preferEmailLabel}
+                  {content.contact.preferEmailLabel}
                 </p>
-                {/* TODO: Update the address in src/content/site.ts once the studio inbox is ready. */}
+                {/* TODO: Update the address in src/content/content.ts once the studio inbox is ready. */}
                 <a
-                  href={`mailto:${site.email}`}
+                  href={`mailto:${content.email}`}
                   className="group mt-3 inline-flex items-center gap-3 font-heading text-[clamp(1.35rem,2.6vw,2rem)] tracking-[-0.02em] text-paper transition-colors duration-300 hover:text-[#7FE7DB] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
                 >
-                  <span className="link-underline">{site.email}</span>
+                  <span className="link-underline">{content.email}</span>
                   <ArrowUpRight
                     size={22}
                     className="text-paper/60 transition-[color,transform] duration-500 ease-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7FE7DB]"
@@ -94,14 +94,14 @@ export function Contact() {
             <Reveal delay={0.18} y={18}>
               <div className="mt-12 border-t border-paper/12 pt-6">
                 <p className="font-heading text-[15px] tracking-[-0.01em] text-paper/85">
-                  {site.contact.signOff.studio}
+                  {content.contact.signOff.studio}
                 </p>
                 <p className="mt-1.5 flex items-center gap-2.5 text-[13px] text-paper/65">
                   <span
                     aria-hidden="true"
                     className="h-1.5 w-1.5 rounded-full bg-[#7FE7DB]/70"
                   />
-                  {site.contact.signOff.tagline}
+                  {content.contact.signOff.tagline}
                 </p>
               </div>
             </Reveal>
@@ -118,10 +118,10 @@ export function Contact() {
                 <div className="relative flex flex-col gap-5 border-b border-paper/12 pb-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-[10px] font-semibold tracking-[0.22em] text-paper/60 uppercase">
-                      {site.contact.starterLabel}
+                      {content.contact.starterLabel}
                     </p>
                     <p className="mt-1.5 text-sm text-paper/65">
-                      {site.contact.starterNote}
+                      {content.contact.starterNote}
                     </p>
                   </div>
 
@@ -130,31 +130,31 @@ export function Contact() {
                     size="sm"
                     onClick={handleCopy}
                     className="shrink-0 border-paper/20 bg-paper text-ink hover:border-paper/40 hover:bg-mist"
-                    aria-label={site.contact.copyLabel}
+                    aria-label={content.contact.copyLabel}
                   >
                     {isCopied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
                     {isCopied
-                      ? site.contact.copiedLabel
+                      ? content.contact.copiedLabel
                       : status === "error"
-                        ? site.contact.errorLabel
-                        : site.contact.copyLabel}
+                        ? content.contact.errorLabel
+                        : content.contact.copyLabel}
                   </Button>
                 </div>
 
                 <p className="relative mt-6 text-[13.5px] leading-[1.75] whitespace-pre-line text-paper/70">
-                  {site.contact.messageTemplate}
+                  {content.contact.messageTemplate}
                 </p>
 
                 <div className="relative mt-6 flex items-center justify-between gap-4 border-t border-paper/12 pt-4 text-[10px] tracking-[0.18em] text-paper/60 uppercase">
-                  <span>{site.contact.templateLabel}</span>
-                  <span>{site.contact.templateAction}</span>
+                  <span>{content.contact.templateLabel}</span>
+                  <span>{content.contact.templateAction}</span>
                 </div>
 
                 <p role="status" aria-live="polite" className="sr-only">
                   {status === "copied"
-                    ? site.contact.copySuccessStatus
+                    ? content.contact.copySuccessStatus
                     : status === "error"
-                      ? site.contact.copyErrorStatus
+                      ? content.contact.copyErrorStatus
                       : ""}
                 </p>
               </div>

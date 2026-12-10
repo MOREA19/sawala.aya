@@ -1,8 +1,12 @@
 # SAWALA.AYA
 
-Single-page website for SAWALA.AYA, an independent product design and creative
-studio. The site is built with Next.js App Router, TypeScript, Tailwind CSS v4,
-Motion, and Lenis.
+Bilingual single-page website for SAWALA.AYA, an independent product design
+and creative studio. The site is built with Next.js App Router, TypeScript,
+Tailwind CSS v4, Motion, and Lenis.
+
+- English: `/en`
+- Bahasa Indonesia: `/id`
+- `/` redirects to the visitor's preferred language (English by default).
 
 ## Stack
 
@@ -24,7 +28,9 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. The proxy resolves the locale from the
+`NEXT_LOCALE` cookie or the `Accept-Language` header, so `/` becomes `/en` or
+`/id`.
 
 ### Scripts
 
@@ -40,22 +46,52 @@ Open `http://localhost:3000`.
 | `pnpm format`       | Format the project with Prettier                          |
 | `pnpm format:check` | Verify formatting without writing changes                 |
 
+## Languages
+
+The site ships with English (`en`) and Bahasa Indonesia (`id`) dictionaries.
+
+- `src/app/[locale]/layout.tsx` is the root layout and validates the locale.
+- `generateStaticParams` prerenders `/en` and `/id`.
+- `src/proxy.ts` redirects paths without a locale prefix. It checks the
+  `NEXT_LOCALE` cookie first, then the `Accept-Language` header, falls back to
+  English, and preserves the requested path and query string. The redirect is
+  `307` with `Vary: Accept-Language, Cookie` because the destination depends on
+  the request.
+- `LocaleSwitcher` in the navbar links to the other locale, keeps the current
+  hash so switching language from `#works` lands on the same section, and stores
+  the explicit choice in the `NEXT_LOCALE` cookie. Returning to `/` later keeps
+  that language instead of re-detecting it.
+- Canonical, `hreflang`, Open Graph locale, JSON-LD, sitemap alternates, and the
+  generated OG/Twitter images are all locale-aware.
+- `/` is intentionally not a page. Requests are redirected by Proxy, which keeps
+  the two locale trees static and avoids duplicate content.
+
+To change wording, edit the `siteEn` and `siteId` objects in
+`src/content/site.ts`. Both implement the same `SiteContent` type, so TypeScript
+reports any missing translation. Portfolio category labels are localized through
+`content.works.categories` while `src/content/works.ts` keeps stable English
+category keys for data.
+
 ## Project structure
 
 ```text
 src/
   app/                  App Router entry, metadata, SEO routes, global styles
+    [locale]/           Locale root layout, page, and generated OG images
+    global-not-found.tsx
   components/
     icons/              Custom 24x24 SVG icon set and typed registry
     layout/             Smooth scrolling and layout helpers
     providers/          Motion configuration
     sections/           Page sections, from Hero through Footer
-    ui/                 Button, Container, SectionHeading, Reveal, Badge, Logo
+    ui/                 Button, Container, SectionHeading, Reveal, Badge, Logo,
+                        LocaleSwitcher
   content/
-    site.ts             All site copy, navigation, contact, and SEO data
+    site.ts             English and Indonesian dictionaries, navigation, SEO
     works.ts            Typed portfolio entries and category filters
   fonts/                Local font files and the generated font module
   lib/                  Class merging, clipboard, motion, Lenis, structured data
+  proxy.ts              Locale redirect for paths without a language prefix
 public/
   brand/                Logo lockups and mark assets
   works/                Portfolio cover images
@@ -140,30 +176,39 @@ replaced by real cards.
 
 ## Editing content and contact details
 
-All copy lives in `src/content/site.ts`, including navigation, section text,
-CTAs, contact template, social links, and SEO fields. Work entries live in
+All copy lives in `src/content/site.ts`: `siteEn` contains the English strings
+and `siteId` the Indonesian ones. This includes navigation, section text, CTAs,
+contact template, social links, and SEO fields. Work entries live in
 `src/content/works.ts`.
 
-Before launch, replace these placeholders:
+Before launch, replace these placeholders in both dictionaries:
 
-- `site.email` and the `mailto:` link in `site.socials` — currently
+- `content.email` and the `mailto:` link in `content.socials` — currently
   `hello@sawalaaya.com`.
-- `site.socials` Instagram and Facebook URLs — currently generic profile links.
-- `site.url` / `NEXT_PUBLIC_SITE_URL` — defaults to `https://sawalaaya.com`.
-- The contact message template, if the studio wants different intake questions.
+- `content.socials` Instagram and Facebook URLs — currently generic profile
+  links.
+- `content.url` / `NEXT_PUBLIC_SITE_URL` — defaults to
+  `https://sawalaaya.com`.
+- `content.contact.messageTemplate`, if the studio wants different intake
+  questions.
 
 The contact section copies the template through the Clipboard API with a
 textarea fallback. It announces success or failure through `aria-live`.
 
 ## SEO and metadata
 
-- Metadata API configuration is in `src/app/layout.tsx`.
+- Metadata API configuration is in `src/app/[locale]/layout.tsx`, with
+  per-locale titles, descriptions, canonical URLs, and `hreflang` alternates.
 - Open Graph and Twitter images are generated with `next/og` from
-  `src/app/opengraph-image.tsx` and `src/app/twitter-image.tsx`.
+  `src/app/[locale]/opengraph-image.tsx` and
+  `src/app/[locale]/twitter-image.tsx`, using the active locale's tagline.
 - `Organization` JSON-LD is generated in `src/lib/structured-data.ts`.
-- `sitemap.xml`, `robots.txt`, and `manifest.webmanifest` are route handlers in
+- `sitemap.xml` lists both locales with alternate language links,
+  `robots.txt` points at the sitemap, and `manifest.webmanifest` is generated in
   `src/app/`.
 - Icons and the favicon use the App Router file conventions.
+- Unmatched routes use `src/app/global-not-found.tsx` with links to both
+  languages.
 
 Set the production origin before deploying:
 
@@ -173,7 +218,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 ## Deployment
 
-The site is a fully static page and deploys to Vercel without extra
+The locale pages are prerendered and deploy to Vercel without extra
 configuration:
 
 1. Push the repository to a Git provider.
@@ -181,7 +226,8 @@ configuration:
 3. Add `NEXT_PUBLIC_SITE_URL`.
 4. Build with `pnpm build`.
 
-Any host that supports Next.js static output works as well.
+Any host that runs Next.js (Node.js server) works as well. A pure static export
+is not supported because the locale redirect uses Proxy.
 
 ## Accessibility and motion
 

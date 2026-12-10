@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { iconRegistry } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 import {
   workCategories,
   works,
@@ -222,13 +222,23 @@ function EmptyArt({ variant }: { variant: number }) {
   );
 }
 
-function WorkCard({ work, index }: { work: Work; index: number }) {
+function WorkCard({
+  work,
+  index,
+  categoryLabel,
+  viewProjectLabel,
+}: {
+  work: Work;
+  index: number;
+  categoryLabel: string;
+  viewProjectLabel: string;
+}) {
   const inner = (
     <>
       <div className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius-card)-1px)] bg-mist">
         <Image
           src={work.cover}
-          alt={`${work.title} — ${work.category}`}
+          alt={`${work.title} — ${categoryLabel}`}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-700 ease-brand motion-safe:group-hover:scale-[1.04]"
@@ -241,7 +251,7 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
 
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center justify-between gap-4 text-[10px] font-semibold tracking-[0.18em] text-ink/60 uppercase">
-          <span>{work.category}</span>
+          <span>{categoryLabel}</span>
           <span>{work.year}</span>
         </div>
         <h3 className="mt-3 font-heading text-h3 text-ink transition-colors duration-300 group-hover:text-teal">
@@ -268,7 +278,7 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
         <a
           href={work.href}
           className={className}
-          aria-label={`${site.works.viewProjectLabel}: ${work.title}`}
+          aria-label={`${viewProjectLabel}: ${work.title}`}
         >
           {inner}
         </a>
@@ -279,7 +289,7 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
   );
 }
 
-export function Works() {
+export function Works({ content }: { content: SiteContent }) {
   const [active, setActive] = useState<WorkFilter>("All");
 
   const filteredWorks = useMemo(
@@ -294,6 +304,11 @@ export function Works() {
   );
 
   const isEmpty = works.length === 0;
+
+  const activeCategoryLabel =
+    active === "All"
+      ? content.works.allCategoriesLabel
+      : content.works.categories[active];
 
   return (
     <section
@@ -310,18 +325,18 @@ export function Works() {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
             <SectionHeading
-              eyebrow={site.works.eyebrow}
-              title={site.works.heading}
+              eyebrow={content.works.eyebrow}
+              title={content.works.heading}
               titleId="works-title"
-              intro={site.works.intro}
+              intro={content.works.intro}
             />
           </div>
           <div className="lg:col-span-4 lg:text-right">
             <span className="inline-flex items-center gap-3 text-[11px] tracking-[0.2em] text-ink/60 uppercase">
               <span aria-hidden="true" className="h-px w-10 bg-line" />
               {isEmpty
-                ? site.works.statusEmpty
-                : `${filteredWorks.length} ${site.works.selectedSuffix}`}
+                ? content.works.statusEmpty
+                : `${filteredWorks.length} ${content.works.selectedSuffix}`}
             </span>
           </div>
         </div>
@@ -329,7 +344,7 @@ export function Works() {
         <div className="mt-10 border-y border-line py-4 lg:mt-12">
           <div
             role="group"
-            aria-label={site.works.filterLabel}
+            aria-label={content.works.filterLabel}
             className="-mx-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {workCategories.map((category) => {
@@ -348,7 +363,9 @@ export function Works() {
                       : "border-line bg-transparent text-ink/60 hover:border-ink/30 hover:text-ink",
                   )}
                 >
-                  {category}
+                  {category === "All"
+                    ? content.works.allProjects
+                    : content.works.categories[category]}
                 </button>
               );
             })}
@@ -357,8 +374,8 @@ export function Works() {
 
         <p className="sr-only" aria-live="polite">
           {isEmpty
-            ? `${site.works.emptyLabel}. Showing ${active === "All" ? site.works.allCategoriesLabel : active}.`
-            : `${filteredWorks.length} ${site.works.selectedSuffix} for ${active}.`}
+            ? `${content.works.emptyLabel}. ${content.works.showingLabel} ${activeCategoryLabel}.`
+            : `${filteredWorks.length} ${content.works.selectedSuffix} ${content.works.forLabel} ${activeCategoryLabel}.`}
         </p>
 
         {isEmpty ? (
@@ -401,7 +418,7 @@ export function Works() {
                             aria-hidden="true"
                             className="h-1.5 w-1.5 rounded-full bg-teal-soft"
                           />
-                          {tile.category}
+                          {content.works.categories[tile.category]}
                         </span>
                         <span className="font-heading text-[11px] tracking-[0.16em] text-ink/60">
                           0{index + 1}
@@ -410,7 +427,7 @@ export function Works() {
 
                       <div className="flex items-end justify-between gap-3">
                         <p className="max-w-[14ch] font-heading text-[clamp(1.25rem,2.2vw,1.7rem)] leading-[1.1] tracking-[-0.02em] text-ink/80">
-                          {site.works.emptyLabel}
+                          {content.works.emptyLabel}
                         </p>
                       </div>
                     </div>
@@ -423,14 +440,22 @@ export function Works() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {filteredWorks.map((work, index) => (
-                <WorkCard key={work.id} work={work} index={index} />
+                <WorkCard
+                  key={work.id}
+                  work={work}
+                  index={index}
+                  categoryLabel={content.works.categories[work.category]}
+                  viewProjectLabel={content.works.viewProjectLabel}
+                />
               ))}
             </AnimatePresence>
           </ul>
         ) : (
           <div className="mt-8 flex min-h-[16rem] flex-col items-center justify-center rounded-card border border-line bg-paper/60 px-6 text-center">
-            <p className="font-heading text-h3 text-ink">{site.works.emptyTitle}</p>
-            <p className="mt-2 max-w-sm text-sm text-ink/60">{site.works.emptyBody}</p>
+            <p className="font-heading text-h3 text-ink">{content.works.emptyTitle}</p>
+            <p className="mt-2 max-w-sm text-sm text-ink/60">
+              {content.works.emptyBody}
+            </p>
           </div>
         )}
       </Container>

@@ -4,12 +4,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
 const ArrowUpRight = iconRegistry.arrowUpRight;
 
-export function Hero() {
-  const [brandPrimary, brandSecondary] = site.hero.title.split(".");
+export function Hero({ content }: { content: SiteContent }) {
+  const [brandPrimary, brandSecondary] = content.hero.title.split(".");
 
   return (
     <section
@@ -29,9 +29,9 @@ export function Hero() {
       <Container className="relative pt-12 pb-16 sm:pt-16 lg:pt-20 lg:pb-24">
         <Reveal y={16}>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Badge>{site.hero.eyebrow}</Badge>
+            <Badge>{content.hero.eyebrow}</Badge>
             <span className="text-[11px] tracking-[0.2em] text-ink/60 uppercase">
-              {site.hero.note}
+              {content.hero.note}
             </span>
           </div>
         </Reveal>
@@ -52,24 +52,24 @@ export function Hero() {
             <div>
               <Reveal delay={0.12} y={20}>
                 <p className="max-w-md font-heading text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.15] tracking-[-0.02em] text-ink">
-                  {site.hero.subtitle}
+                  {content.hero.subtitle}
                 </p>
               </Reveal>
 
               <Reveal delay={0.18} y={20}>
                 <p className="mt-6 max-w-md text-body-lg text-ink/65">
-                  {site.hero.body}
+                  {content.hero.body}
                 </p>
               </Reveal>
 
               <Reveal delay={0.24} y={20}>
                 <div className="mt-9 flex flex-wrap items-center gap-3">
                   <Button href="#works" size="lg">
-                    {site.hero.primaryCta}
+                    {content.hero.primaryCta}
                     <ArrowUpRight size={18} />
                   </Button>
                   <Button href="#contact" variant="secondary" size="lg">
-                    {site.hero.secondaryCta}
+                    {content.hero.secondaryCta}
                   </Button>
                 </div>
               </Reveal>
@@ -78,10 +78,10 @@ export function Hero() {
             <Reveal delay={0.3} y={16}>
               <div className="border-t border-line pt-5">
                 <p className="text-[10px] font-semibold tracking-[0.22em] text-ink/60 uppercase">
-                  {site.hero.exploreLabel}
+                  {content.hero.exploreLabel}
                 </p>
                 <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                  {site.hero.disciplines.map((discipline) => (
+                  {content.hero.disciplines.map((discipline) => (
                     <li
                       key={discipline}
                       className="flex items-center gap-2 text-[13px] text-ink/60"

@@ -7,7 +7,8 @@ import { iconRegistry } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
-import { site } from "@/content/site";
+import { LocaleSwitcher } from "@/components/ui/LocaleSwitcher";
+import type { Locale, SiteContent } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { easeBrand } from "@/lib/motion";
 import { startLenis, stopLenis } from "@/lib/lenis";
@@ -15,11 +16,12 @@ import { startLenis, stopLenis } from "@/lib/lenis";
 const MenuIcon = iconRegistry.menu;
 const CloseIcon = iconRegistry.close;
 
-export function Navbar() {
+export function Navbar({ content, locale }: { content: SiteContent; locale: Locale }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState("home");
   const menuRef = useRef<HTMLDivElement>(null);
+  const nav = content.nav;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -29,7 +31,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const sections = site.nav
+    const sections = nav
       .map((item) => document.getElementById(item.id))
       .filter((section): section is HTMLElement => section !== null);
 
@@ -51,7 +53,7 @@ export function Navbar() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [nav]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -128,15 +130,15 @@ export function Navbar() {
         <a
           href="#home"
           className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-          aria-label="SAWALA.AYA — back to top"
+          aria-label={content.ui.logoHome}
           onClick={() => setActiveId("home")}
         >
           <Logo preload />
         </a>
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label={content.ui.primaryNav} className="hidden lg:block">
           <ul className="flex items-center gap-8">
-            {site.nav.map((item) => {
+            {content.nav.map((item) => {
               const isActive = activeId === item.id;
               return (
                 <li key={item.id}>
@@ -164,16 +166,17 @@ export function Navbar() {
           </ul>
         </nav>
 
-        <div className="hidden lg:block">
+        <div className="hidden items-center gap-3 lg:flex">
+          <LocaleSwitcher locale={locale} label={content.ui.changeLanguage} />
           <Button href="#contact" size="sm">
-            {site.cta.startProject}
+            {content.cta.startProject}
           </Button>
         </div>
 
         <button
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-paper/70 text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink lg:hidden"
-          aria-label="Open menu"
+          aria-label={content.ui.openMenu}
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen(true)}
@@ -190,7 +193,7 @@ export function Navbar() {
             ref={menuRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Site menu"
+            aria-label={content.ui.siteMenu}
             className="fixed inset-0 z-[80] flex h-[100dvh] flex-col overflow-hidden bg-ink text-paper lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -212,7 +215,7 @@ export function Navbar() {
                 type="button"
                 data-menu-close
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/15 bg-paper/5 text-paper transition-colors hover:bg-paper/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
-                aria-label="Close menu"
+                aria-label={content.ui.closeMenu}
                 onClick={() => setOpen(false)}
               >
                 <CloseIcon size={22} />
@@ -220,9 +223,9 @@ export function Navbar() {
             </div>
 
             <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 pb-8 sm:px-8">
-              <nav aria-label="Mobile" className="mt-4">
+              <nav aria-label={content.ui.mobileNav} className="mt-4">
                 <ul>
-                  {site.nav.map((item, index) => (
+                  {content.nav.map((item, index) => (
                     <li key={item.id}>
                       <a
                         href={item.href}
@@ -261,19 +264,19 @@ export function Navbar() {
                   className="w-full"
                   onClick={() => setOpen(false)}
                 >
-                  {site.cta.startProject}
+                  {content.cta.startProject}
                 </Button>
 
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
                   <a
-                    href={`mailto:${site.email}`}
+                    href={`mailto:${content.email}`}
                     className="link-underline text-sm text-paper/70 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
                   >
-                    {site.email}
+                    {content.email}
                   </a>
 
                   <ul className="flex items-center gap-2">
-                    {site.socials.map((social) => {
+                    {content.socials.map((social) => {
                       const Icon = iconRegistry[social.icon];
                       const isExternal = social.href.startsWith("http");
                       return (
@@ -284,7 +287,7 @@ export function Navbar() {
                             rel={isExternal ? "noopener noreferrer" : undefined}
                             aria-label={
                               isExternal
-                                ? `${social.label} (opens in a new tab)`
+                                ? `${social.label} (${content.ui.opensInNewTab})`
                                 : social.label
                             }
                             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/15 text-paper/70 transition-colors hover:bg-paper/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
@@ -297,8 +300,20 @@ export function Navbar() {
                   </ul>
                 </div>
 
+                <div className="mt-8 flex items-center justify-between gap-4 border-t border-paper/10 pt-6">
+                  <span className="text-[10px] font-semibold tracking-[0.2em] text-paper/60 uppercase">
+                    {content.ui.changeLanguage}
+                  </span>
+                  <LocaleSwitcher
+                    locale={locale}
+                    label={content.ui.changeLanguage}
+                    tone="dark"
+                    onNavigate={() => setOpen(false)}
+                  />
+                </div>
+
                 <p className="mt-6 text-xs tracking-wide text-paper/60">
-                  {site.tagline}
+                  {content.tagline}
                 </p>
               </div>
             </div>

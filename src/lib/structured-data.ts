@@ -1,21 +1,24 @@
-import { site } from "@/content/site";
+import { getSite, type Locale } from "@/content/site";
 
-export function getOrganizationSchema() {
-  const socialProfiles = site.socials
+export function getOrganizationSchema(locale: Locale) {
+  const content = getSite(locale);
+  const socialProfiles = content.socials
     .filter((social) => !social.placeholder && social.href.startsWith("http"))
     .map((social) => social.href);
 
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: site.name,
-    alternateName: site.wordmark,
-    url: site.url,
-    logo: `${site.url}/brand/logo.png`,
-    image: `${site.url}/brand/logo.png`,
-    description: site.description,
-    slogan: site.tagline,
-    email: site.email,
+    "@id": `${content.url}/#organization`,
+    name: content.name,
+    alternateName: content.wordmark,
+    url: content.url,
+    logo: `${content.url}/brand/logo.png`,
+    image: `${content.url}/brand/logo.png`,
+    description: content.description,
+    slogan: content.tagline,
+    email: content.email,
+    knowsLanguage: ["English", "Indonesian"],
     ...(socialProfiles.length > 0 ? { sameAs: socialProfiles } : {}),
   };
 }

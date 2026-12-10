@@ -2,13 +2,13 @@ import { iconRegistry } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
 import { CopyrightYear } from "@/components/ui/CopyrightYear";
 import { Logo } from "@/components/ui/Logo";
-import { site } from "@/content/site";
+import type { SiteContent } from "@/content/site";
 
 const ArrowUpRight = iconRegistry.arrowUpRight;
 
-export function Footer() {
+export function Footer({ content }: { content: SiteContent }) {
   const [copyrightBeforeYear, copyrightAfterYear] =
-    site.footer.copyrightTemplate.split("{year}");
+    content.footer.copyrightTemplate.split("{year}");
 
   return (
     <footer className="relative overflow-hidden bg-ink text-mist">
@@ -26,25 +26,25 @@ export function Footer() {
           <div className="lg:col-span-5">
             <a
               href="#home"
-              aria-label="SAWALA.AYA — back to top"
+              aria-label={content.ui.logoHome}
               className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
             >
               <Logo variant="dark" />
             </a>
             <p className="mt-6 max-w-xs font-heading text-[clamp(1.2rem,1.8vw,1.5rem)] leading-snug tracking-[-0.02em] text-mist/85">
-              {site.tagline}
+              {content.tagline}
             </p>
             <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-mist/60">
-              {site.role}. {site.footer.description}
+              {content.role}. {content.footer.description}
             </p>
           </div>
 
-          <nav aria-label="Footer" className="lg:col-span-3">
+          <nav aria-label={content.ui.footerNav} className="lg:col-span-3">
             <p className="text-[10px] font-semibold tracking-[0.22em] text-mist/60 uppercase">
-              {site.footer.navigationLabel}
+              {content.footer.navigationLabel}
             </p>
             <ul className="mt-5 space-y-3">
-              {site.nav.map((item) => (
+              {content.nav.map((item) => (
                 <li key={item.id}>
                   <a
                     href={item.href}
@@ -59,18 +59,18 @@ export function Footer() {
 
           <div className="lg:col-span-4">
             <p className="text-[10px] font-semibold tracking-[0.22em] text-mist/60 uppercase">
-              {site.footer.connectLabel}
+              {content.footer.connectLabel}
             </p>
 
             <a
-              href={`mailto:${site.email}`}
+              href={`mailto:${content.email}`}
               className="mt-5 inline-block link-underline text-sm text-mist/80 transition-colors duration-300 hover:text-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
             >
-              {site.email}
+              {content.email}
             </a>
 
             <ul className="mt-6 flex flex-wrap gap-2">
-              {site.socials.map((social) => {
+              {content.socials.map((social) => {
                 const Icon = iconRegistry[social.icon];
                 const isExternal = social.href.startsWith("http");
 
@@ -82,7 +82,7 @@ export function Footer() {
                       rel={isExternal ? "noopener noreferrer" : undefined}
                       aria-label={
                         isExternal
-                          ? `${social.label} (opens in a new tab)`
+                          ? `${social.label} (${content.ui.opensInNewTab})`
                           : social.label
                       }
                       className="inline-flex h-11 items-center gap-2.5 rounded-full border border-paper/12 px-4 text-[12px] text-mist/60 transition-[background-color,color,border-color] duration-300 hover:border-paper/25 hover:bg-paper/[0.06] hover:text-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
@@ -99,7 +99,7 @@ export function Footer() {
               href="#contact"
               className="group mt-7 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] text-mist/60 uppercase transition-colors duration-300 hover:text-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
             >
-              {site.footer.startProjectLabel}
+              {content.footer.startProjectLabel}
               <ArrowUpRight
                 size={16}
                 className="transition-transform duration-500 ease-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -111,14 +111,14 @@ export function Footer() {
         <div className="mt-14 flex flex-col gap-4 border-t border-paper/10 pt-6 text-[11px] text-mist/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {copyrightBeforeYear}
-            <CopyrightYear fallback={site.footer.defaultYear} />
+            <CopyrightYear fallback={content.footer.defaultYear} />
             {copyrightAfterYear}
           </p>
           <a
             href="#home"
             className="inline-flex items-center gap-2 rounded-sm transition-colors duration-300 hover:text-mist focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
           >
-            {site.footer.backToTopLabel}
+            {content.footer.backToTopLabel}
             <ArrowUpRight size={14} className="-rotate-45" />
           </a>
         </div>
